@@ -1,2 +1,71 @@
-<h1>Hello, this is my first website!</h1>
-<p>I am learning to code.</p>
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balloon Pop</title>
+  <style>
+    body { background: #0f172a; color: white; font-family: Arial; text-align: center; }
+    #box { position: relative; width: 90%; max-width: 500px; height: 350px;
+           margin: 20px auto; border: 3px solid skyblue; }
+    #item { position: absolute; font-size: 50px; cursor: pointer;
+            display: none; user-select: none; }
+    button { font-size: 20px; padding: 10px 24px; }
+  </style>
+</head>
+<body>
+  <h1>Balloon Pop 🎈</h1>
+  <p>Score: <span id="score">0</span> | Time: <span id="time">60</span></p>
+  <button id="start">Start</button>
+  <h2 id="message"></h2>
+  <div id="box"><span id="item"></span></div>
+
+  <script>
+    let score, time, clock, mover;
+    const item = document.getElementById("item");
+    const start = document.getElementById("start");
+
+    function update() {
+      document.getElementById("score").innerText = score;
+      document.getElementById("time").innerText = time;
+    }
+
+    function move() {
+      item.innerText = Math.random() < 0.25 ? "💣" : "🎈";
+      item.style.left = Math.random() * 80 + "%";
+      item.style.top = Math.random() * 75 + "%";
+      clearInterval(mover);
+      mover = setInterval(move, 900);
+    }
+
+    item.onclick = function () {
+      if (item.innerText === "🎈") score = score + 1;
+      else score = score - 3;
+      update();
+      move();
+    };
+
+    start.onclick = function () {
+      score = 0;
+      time = 60;
+      update();
+      start.disabled = true;
+      document.getElementById("message").innerText = "";
+      item.style.display = "block";
+      move();
+
+      clock = setInterval(function () {
+        time = time - 1;
+        update();
+        if (time === 0) {
+          clearInterval(clock);
+          clearInterval(mover);
+          item.style.display = "none";
+          start.disabled = false;
+          document.getElementById("message").innerText = "Time up! Score: " + score;
+        }
+      }, 1000);
+    };
+  </script>
+</body>
+</html>
