@@ -2,70 +2,115 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Balloon Pop</title>
-  <style>
-    body { background: #0f172a; color: white; font-family: Arial; text-align: center; }
-    #box { position: relative; width: 90%; max-width: 500px; height: 350px;
-           margin: 20px auto; border: 3px solid skyblue; }
-    #item { position: absolute; font-size: 50px; cursor: pointer;
-            display: none; user-select: none; }
-    button { font-size: 20px; padding: 10px 24px; }
-  </style>
+  <title>Brick Breaker</title>
 </head>
-<body>
-  <h1>Balloon Pop 🎈</h1>
-  <p>Score: <span id="score">0</span> | Time: <span id="time">60</span></p>
-  <button id="start">Start</button>
-  <h2 id="message"></h2>
-  <div id="box"><span id="item"></span></div>
+<body style="background:#111; color:white; font-family:Arial; text-align:center">
+  <h2>Brick Breaker 🧱</h2>
+  <p>Click the game to start. Use the touchpad or ← → keys.</p>
+  <canvas id="c" width="480" height="360" style="border:2px solid white"></canvas>
+  <br>
+  <button id="restart" style="font-size:18px; margin-top:10px">Restart</button>
 
   <script>
-    let score, time, clock, mover;
-    const item = document.getElementById("item");
-    const start = document.getElementById("start");
+    const canvas = document.getElementById("c");
+    const pen = canvas.getContext("2d");
+    let x, y, dx, dy, paddle, bricks, score, lives, playing, message;
+
+    function reset() {
+      score = 0;
+      lives = 3;
+      message = "";
+      paddle = 190;
+      bricks = [];
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 8; col++) {
+          bricks.push({x: col * 59 + 6, y: row * 22 + 35});
+        }
+      }
+      newBall();
+    }
+
+    function newBall() {
+      x = 240;
+      y = 300;
+      dx = 3;
+      dy = -3;
+      playing = false;
+    }
+
+    function movePaddle(left) {
+      paddle = Math.max(0, Math.min(380, left));
+    }
+
+    canvas.addEventListener("mousemove", function (e) {
+      movePaddle(e.offsetX - 50);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") { e.preventDefault(); movePaddle(paddle - 45); }
+      if (e.key === "ArrowRight") { e.preventDefault(); movePaddle(paddle + 45); }
+    });
+
+    canvas.addEventListener("click", function () {
+      if (message) reset();
+      playing = true;
+    });
+
+    document.getElementById("restart").onclick = function () {
+      reset();
+      this.blur();
+    };
 
     function update() {
-      document.getElementById("score").innerText = score;
-      document.getElementById("time").innerText = time;
+      x += dx;
+      y += dy;
+      if (x < 8) dx = Math.abs(dx);
+      if (x > 472) dx = -Math.abs(dx);
+      if (y < 8) dy = Math.abs(dy);
+
+      if (dy > 0 && y > 332 && y < 345 && x > paddle - 8 && x < paddle + 108) {
+        dy = -Math.abs(dy);
+        dx = (x - (paddle + 50)) / 12;
+      }
+
+      const i = bricks.findIndex(b => x > b.x && x < b.x + 55 && y > b.y && y < b.y + 18);
+      if (i >= 0) {
+        bricks.splice(i, 1);
+        dy = -dy;
+        score++;
+      }
+
+      if (bricks.length === 0) {
+        message = "You win! Click to play again";
+        playing = false;
+      }
+
+      if (y > 360) {
+        lives--;
+        newBall();
+        if (lives === 0) message = "Game over! Click to play again";
+      }
     }
 
-    function move() {
-      item.innerText = Math.random() < 0.25 ? "💣" : "🎈";
-      item.style.left = Math.random() * 80 + "%";
-      item.style.top = Math.random() * 75 + "%";
-      clearInterval(mover);
-      mover = setInterval(move, 900);
+    function draw() {
+      if (playing) update();
+      pen.clearRect(0, 0, 480, 360);
+      pen.fillStyle = "orange";
+      bricks.forEach(b => pen.fillRect(b.x, b.y, 55, 18));
+      pen.fillStyle = "skyblue";
+      pen.fillRect(paddle, 340, 100, 10);
+      pen.fillStyle = "white";
+      pen.beginPath();
+      pen.arc(x, y, 8, 0, Math.PI * 2);
+      pen.fill();
+      pen.font = "16px Arial";
+      pen.fillText("Score: " + score + "   Lives: " + lives, 10, 20);
+      pen.fillText(message, 130, 200);
+      requestAnimationFrame(draw);
     }
 
-    item.onclick = function () {
-      if (item.innerText === "🎈") score = score + 1;
-      else score = score - 3;
-      update();
-      move();
-    };
-
-    start.onclick = function () {
-      score = 0;
-      time = 60;
-      update();
-      start.disabled = true;
-      document.getElementById("message").innerText = "";
-      item.style.display = "block";
-      move();
-
-      clock = setInterval(function () {
-        time = time - 1;
-        update();
-        if (time === 0) {
-          clearInterval(clock);
-          clearInterval(mover);
-          item.style.display = "none";
-          start.disabled = false;
-          document.getElementById("message").innerText = "Time up! Score: " + score;
-        }
-      }, 1000);
-    };
+    reset();
+    draw();
   </script>
 </body>
 </html>
