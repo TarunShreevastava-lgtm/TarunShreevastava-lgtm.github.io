@@ -19,7 +19,7 @@
     function reset() {
       score = 0;
       lives = 3;
-      message = "";
+      message = "Tarun Shreevastava";
       paddle = 190;
       bricks = [];
       for (let row = 0; row < 4; row++) {
@@ -81,14 +81,14 @@
       }
 
       if (bricks.length === 0) {
-        message = "You win! Click to play again";
+        message = "You win! You have amazing patience level";
         playing = false;
       }
 
       if (y > 360) {
         lives--;
         newBall();
-        if (lives === 0) message = "Game over! Click to play again";
+        if (lives === 0) message = "Game over! By Tarun Shreevastava";
       }
     }
 
